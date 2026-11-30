@@ -328,3 +328,16 @@ readCart();fromUrl();sync_inputs();render();sync();
   function fix(){var d=document.documentElement;if(window.scrollX||d.scrollLeft||document.body.scrollLeft){d.scrollLeft=0;document.body.scrollLeft=0}}
   window.addEventListener('scroll',fix,{passive:true});window.addEventListener('resize',fix);window.addEventListener('orientationchange',fix);fix();
 })();
+
+/* BEBIDAS flutuante: a caneca chacoalha ao toque (no mouse o CSS :hover cuida disso) */
+(function(){
+  var b=document.getElementById('bebidasFab');if(!b)return;
+  var t,touch=false;
+  function shake(ms){b.classList.add('is-shake');clearTimeout(t);t=setTimeout(function(){b.classList.remove('is-shake')},ms||700)}
+  b.addEventListener('pointerdown',function(e){touch=e.pointerType==='touch'||e.pointerType==='pen';if(touch)shake(700)});
+  b.addEventListener('click',function(e){
+    if(!touch||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return;
+    touch=false;e.preventDefault();shake(450);
+    var h=b.getAttribute('href');setTimeout(function(){location.href=h},380);
+  });
+})();
