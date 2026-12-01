@@ -18,6 +18,7 @@ const check = (cond, msg) => { cond ? ok++ : (bad++, console.log('   ✗ ' + msg
     const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(URL); await p.evaluate(() => { const loader = document.getElementById('esquinaPreloader'); if (loader) loader.remove(); }); await p.waitForTimeout(150);
     const yes = await p.$('#yes'); if (yes && await yes.isVisible()) { await yes.evaluate(e => e.click()); await p.waitForTimeout(250); }
+    await p.waitForFunction(() => { const i=document.querySelector('#bebidasFab img'); return i && i.complete && i.naturalWidth>0; }, { timeout:5000 });
     console.log(`\n${w}px  (${mobile ? 'CELULAR/TABLET' : 'DESKTOP'})`);
     const r = await p.evaluate(() => {
       const R = s => { const e = document.querySelector(s); if (!e) return null; const cs = getComputedStyle(e); if (cs.display === 'none' || cs.visibility === 'hidden') return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right }; };
