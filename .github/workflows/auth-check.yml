@@ -46,6 +46,8 @@ jobs:
           node --check suggest.js
           node --check tools/test_category_filter_layout.js
           node --check tools/test_suggest_autocomplete.js
+      - name: Validate catalog image coverage
+        run: node tools/validar_imagens_catalogo.js
       - name: Run responsive browser checks
         run: |
           python3 -m http.server 8080 --bind 127.0.0.1 >/tmp/esquina-http.log 2>&1 &

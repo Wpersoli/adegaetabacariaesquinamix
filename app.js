@@ -100,8 +100,8 @@ function shelves(list){
   return out}
 function cardEl(x){
   var c=document.createElement('article');c.className='prod-card';
-  c.innerHTML='<div class="prod-filete"></div>'+(x.promo?'<span class="prod-tag">Promo</span>':'')+'<div class="prod-img'+(x.img?' prod-img--foto':'')+'"><img src="'+(x.img||'assets/logo.webp')+'" alt="" width="'+(x.img?800:120)+'" height="'+(x.img?800:120)+'" loading="lazy"></div><p class="prod-cat"></p><h3 class="prod-name"></h3><div class="prod-price"></div><button class="prod-buy">Comprar →</button>';
-  c.querySelector('.prod-cat').textContent=names[x.cat];c.querySelector('.prod-name').textContent=x.n;c.querySelector('img').alt=x.img?x.n:'';c.querySelector('.prod-price').textContent=brl(x.p);
+  c.innerHTML='<div class="prod-filete"></div>'+(x.promo?'<span class="prod-tag">Promo</span>':'')+'<div class="prod-img'+(x.img?' prod-img--foto':'')+'"><img src="'+(x.img||'assets/produtos/ilustrativas/foto-indisponivel.svg')+'" alt="" width="'+(x.img?800:120)+'" height="'+(x.img?800:120)+'" loading="lazy"></div><p class="prod-cat"></p><h3 class="prod-name"></h3><div class="prod-price"></div><button class="prod-buy">Comprar →</button>';
+  c.querySelector('.prod-cat').textContent=names[x.cat];c.querySelector('.prod-name').textContent=x.n;c.querySelector('img').alt=x.imgIllustrative?x.n+' — imagem ilustrativa, não representa a embalagem real':(x.imgUnavailable?'Foto não disponível':x.n);c.querySelector('.prod-price').textContent=brl(x.p);
   var buy=c.querySelector('.prod-buy');buy.setAttribute('aria-label','Comprar — adicionar '+x.n+' à sacola');
   buy.onclick=function(){add(x.id);buy.textContent='Adicionado ✓';buy.setAttribute('aria-label','Adicionado — '+x.n+' na sacola');clearTimeout(buy.t);buy.t=setTimeout(function(){buy.textContent='Comprar →';buy.setAttribute('aria-label','Comprar — adicionar '+x.n+' à sacola')},1200)};
   return c}
@@ -129,7 +129,7 @@ function sync(open){
   catalog.forEach(function(x){var q=cart[x.id];if(!q)return;n+=q;t+=q*x.p;
     var li=document.createElement('li');li.className='ci';
     li.innerHTML='<img class="ci__img" alt="" width="72" height="72"><div class="ci__main"><span class="ci__name"></span><span class="ci__price"><s class="ci__old" hidden></s><b class="ci__now"></b></span><div class="q"><button type="button" class="q__b q__minus">−</button><output class="q__n"></output><button type="button" class="q__b q__plus">+</button></div></div><button type="button" class="ci__rm"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button>';
-    var im=li.querySelector('.ci__img');im.src=x.img||'assets/logo.webp';
+    var im=li.querySelector('.ci__img');im.src=x.img||'assets/produtos/ilustrativas/foto-indisponivel.svg';im.alt=x.imgIllustrative?x.n+' — imagem ilustrativa':(x.imgUnavailable?'Foto não disponível':x.n);
     li.querySelector('.ci__name').textContent=x.n;li.querySelector('.ci__now').textContent=brl(q*x.p);
     if(x.old&&x.old>x.p){var os=li.querySelector('.ci__old');os.textContent=brl(q*x.old);os.hidden=false}
     li.querySelector('.q__n').textContent=q;
@@ -208,7 +208,7 @@ var qt;$('q').addEventListener('input',function(){var v=this.value;clearTimeout(
     if(total>6)items.push({more:1});
     items.forEach(function(o,k){var li=document.createElement('li');li.id='sug'+k;li.setAttribute('role','option');li.className='sug__i'+(o.more?' sug__more':'');li.dataset.k=k;
       if(o.more){li.textContent='Ver todos os '+total+' resultados →'}
-      else{var im=document.createElement('img');im.src=o.x.img||'assets/logo.webp';im.alt='';im.width=40;im.height=40;im.loading='lazy';li.appendChild(im);
+      else{var im=document.createElement('img');im.src=o.x.img||'assets/produtos/ilustrativas/foto-indisponivel.svg';im.alt=o.x.imgIllustrative?o.x.n+' — imagem ilustrativa':(o.x.imgUnavailable?'Foto não disponível':o.x.n);im.width=40;im.height=40;im.loading='lazy';li.appendChild(im);
         var tx=document.createElement('span');tx.className='sug__n';var nm=document.createElement('span');mark(nm,o.x.n,r.t);tx.appendChild(nm);var sm=document.createElement('small');sm.textContent=names[o.x.cat];tx.appendChild(sm);li.appendChild(tx);
         var pr=document.createElement('b');pr.textContent=brl(o.x.p);li.appendChild(pr)}
       box.appendChild(li)});
@@ -338,7 +338,8 @@ var reviews=[];
   var tr=$('rankTrack');
   topIds.forEach(function(id,i){var x=catalog.filter(function(c){return c.id===id})[0];if(!x)return;
     var a=document.createElement('button');a.className='rank-card';
-    a.innerHTML='<b class="rank-n"></b><img src="assets/logo.webp" alt="" width="64" height="64" loading="lazy"><span class="rank-i"><small></small><strong></strong><em></em></span><span class="sr-only">Adicionar à sacola</span>';
+    a.innerHTML='<b class="rank-n"></b><img src="assets/produtos/ilustrativas/foto-indisponivel.svg" alt="" width="64" height="64" loading="lazy"><span class="rank-i"><small></small><strong></strong><em></em></span><span class="sr-only">Adicionar à sacola</span>';
+    var ri=a.querySelector('img');ri.src=x.img||'assets/produtos/ilustrativas/foto-indisponivel.svg';ri.alt=x.imgIllustrative?x.n+' — imagem ilustrativa':(x.imgUnavailable?'Foto não disponível':x.n);
     a.querySelector('.rank-n').textContent=('0'+(i+1)).slice(-2);a.querySelector('small').textContent=names[x.cat];
     a.querySelector('strong').textContent=x.n;a.querySelector('em').textContent=brl(x.p);
     a.onclick=function(){add(x.id)};tr.appendChild(a)});
@@ -378,7 +379,7 @@ var vitrineFeaturedId=30,vitrineIds=[32,31,35,20];
   if(feat){
     var f=catalog.filter(function(c){return c.id===vitrineFeaturedId})[0];
     if(f){
-      var im=feat.querySelector('img');im.src=f.img||'assets/logo.webp';im.alt=f.n;
+      var im=feat.querySelector('img');im.src=f.img||'assets/produtos/ilustrativas/foto-indisponivel.svg';im.alt=f.imgIllustrative?f.n+' — imagem ilustrativa':(f.imgUnavailable?'Foto não disponível':f.n);
       feat.querySelector('.vitrine__cat').textContent=names[f.cat];
       feat.querySelector('.vitrine__name').textContent=f.n;
       feat.querySelector('.vitrine__price').textContent=brl(f.p);
