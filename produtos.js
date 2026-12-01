@@ -51,6 +51,7 @@ var lastFocus=null;
 function toggle(o){var d=$('drawer');if(o===!d.hidden)return;d.hidden=!o;$('veil').hidden=!o;lock(d,o);
   if(o){lastFocus=document.activeElement;$('closeCart').focus()}else if(lastFocus){lastFocus.focus();lastFocus=null}}
 $('cartBtn').onclick=function(){toggle(true)};
+var mobileCartButton=document.querySelector('#mbar [data-act="cart"]');if(mobileCartButton)mobileCartButton.onclick=function(){toggle(true)};
 $('closeCart').onclick=$('veil').onclick=function(){toggle(false)};
 document.addEventListener('keydown',function(e){if(e.key==='Escape')toggle(false)});
 $('send').onclick=function(){
