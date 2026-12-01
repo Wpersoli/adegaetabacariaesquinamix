@@ -306,7 +306,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 
 readCart();fromUrl();sync_inputs();render();sync();
 
-/* Barra flutuante inferior (celulares): mesma barra da home — início, busca, como chegar, whatsapp e produtos */
+/* Barra flutuante inferior (celulares): início, busca, como chegar, produtos e sacola */
 (function(){
   var mbar=document.getElementById('mbar');if(!mbar||!top||!sb)return;
   var mq=window.matchMedia('(max-width:820px)'),s=mbar.querySelector('[data-act="search"]'),pr=mbar.querySelector('[data-k="products"]');
