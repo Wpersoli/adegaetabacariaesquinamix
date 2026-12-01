@@ -30,6 +30,10 @@ const check = (cond, msg) => { cond ? ok++ : (bad++, console.log('   ✗ ' + msg
         grid: rect('#grid'), cards, count: cards.length,
         bottomBarDisplay: bar ? getComputedStyle(bar).display : 'missing',
         bottomItems: bar ? bar.querySelectorAll('.mbar__item').length : 0,
+        bottomLabels: bar ? [...bar.querySelectorAll('.mbar__label')].map(e => e.textContent.trim()) : [],
+        productsHref: bar && bar.querySelector('[data-k="products"]') ? bar.querySelector('[data-k="products"]').getAttribute('href') : '',
+        cartTag: bar && bar.querySelector('[data-act="cart"]') ? bar.querySelector('[data-act="cart"]').tagName : '',
+        beverage: (() => { const e=document.getElementById('bebidasFab'); if(!e)return null; const r=e.getBoundingClientRect(),i=e.querySelector('img'); return {w:r.width,h:r.height,src:i&&i.getAttribute('src'),loaded:!!i&&i.complete&&i.naturalWidth>0}; })(),
         filterButton: rect('#filtBtn')
       };
     });
@@ -42,6 +46,11 @@ const check = (cond, msg) => { cond ? ok++ : (bad++, console.log('   ✗ ' + msg
     if (bottomBar) {
       check(layout.bottomBarDisplay !== 'none' && layout.bottomBarDisplay !== 'missing', 'barra inferior mobile visível');
       check(layout.bottomItems === 5, 'barra inferior com cinco atalhos');
+      check(layout.bottomLabels.join('|') === 'Início|Buscar|Como chegar|Produtos|Sacola', 'ordem dos atalhos mobile preservada');
+      check(layout.productsHref === 'produtos.html?ordem=az', 'atalho Produtos aponta para o catálogo');
+      check(layout.cartTag === 'BUTTON', 'atalho Sacola é um botão que abre o drawer');
+      check(layout.beverage && Math.round(layout.beverage.w) === 82 && Math.round(layout.beverage.h) === 70, 'ícone Bebidas com 82x70px');
+      check(layout.beverage && layout.beverage.src === 'assets/ui/bebidas-mug-icon.svg' && layout.beverage.loaded, 'novo ícone Bebidas carregado sem erro');
     } else {
       check(layout.bottomBarDisplay === 'none', 'barra inferior oculta acima de 820px');
     }
@@ -56,6 +65,9 @@ const check = (cond, msg) => { cond ? ok++ : (bad++, console.log('   ✗ ' + msg
       check(await page.$eval('#hq', e => e.getBoundingClientRect().height > 0), 'campo de busca fica visível');
       await page.keyboard.press('Escape'); await page.waitForTimeout(120);
       check(!(await page.$eval('.top', e => e.classList.contains('is-search'))), 'Escape fecha a busca');
+      await page.click('#mbar [data-act="cart"]');
+      check(await page.$eval('#drawer', e => !e.hidden), 'atalho Sacola abre o drawer');
+      await page.click('#closeCart');
       await page.click('#menuBtn'); await page.waitForTimeout(160);
       check(await page.$eval('#mnav', e => e.classList.contains('is-open')), 'menu mobile abre');
       check((await page.$$eval('#mnav .mnav__list > li', e => e.length)) >= 5, 'menu mobile apresenta categorias');
