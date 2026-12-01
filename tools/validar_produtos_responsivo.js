@@ -18,6 +18,7 @@ const check = (cond, msg) => { cond ? ok++ : (bad++, console.log('   ✗ ' + msg
     const age = await page.$('#yes');
     if (age && await age.isVisible()) { await age.evaluate(e => e.click()); await page.waitForTimeout(200); }
     await page.waitForTimeout(180);
+    await page.waitForFunction(() => { const i=document.querySelector('#bebidasFab img'); return i && i.complete && i.naturalWidth>0; }, { timeout:5000 });
     const layout = await page.evaluate(() => {
       const rect = s => { const el = document.querySelector(s); if (!el) return null; const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden') return null; const r = el.getBoundingClientRect(); return { x:r.left, y:r.top, w:r.width, h:r.height, right:r.right }; };
       const cards = [...document.querySelectorAll('#grid .prod-card')].map(el => { const r=el.getBoundingClientRect(); return {x:r.left,right:r.right,w:r.width,h:r.height}; });
