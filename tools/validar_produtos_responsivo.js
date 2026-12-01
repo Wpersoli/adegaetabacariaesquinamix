@@ -50,7 +50,7 @@ const check = (cond, msg) => { cond ? ok++ : (bad++, console.log('   ✗ ' + msg
       check(layout.bottomLabels.join('|') === 'Início|Buscar|Como chegar|Produtos|Sacola', 'ordem dos atalhos mobile preservada');
       check(layout.productsHref === 'produtos.html?ordem=az', 'atalho Produtos aponta para o catálogo');
       check(layout.cartTag === 'BUTTON', 'atalho Sacola é um botão que abre o drawer');
-      check(layout.beverage && Math.round(layout.beverage.w) === 82 && Math.round(layout.beverage.h) === 70, 'ícone Bebidas com 82x70px');
+      check(layout.beverage && Math.round(layout.beverage.w) === 68 && Math.round(layout.beverage.h) === 60, 'tile Bebidas com 68x60px');
       check(layout.beverage && layout.beverage.src === 'assets/ui/bebidas-mug-icon.svg' && layout.beverage.loaded, 'novo ícone Bebidas carregado sem erro');
     } else {
       check(layout.bottomBarDisplay === 'none', 'barra inferior oculta acima de 820px');
