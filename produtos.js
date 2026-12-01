@@ -33,7 +33,7 @@ function sync(){
   catalog.forEach(function(x){var q=cart[x.id];if(!q)return;n+=q;t+=q*x.p;
     var li=document.createElement('li');li.className='ci';
     li.innerHTML='<img class="ci__img" alt="" width="72" height="72"><div class="ci__main"><span class="ci__name"></span><span class="ci__price"><s class="ci__old" hidden></s><b class="ci__now"></b></span><div class="q"><button type="button" class="q__b q__minus">−</button><output class="q__n"></output><button type="button" class="q__b q__plus">+</button></div></div><button type="button" class="ci__rm"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button>';
-    var im=li.querySelector('.ci__img');im.src=x.img||'assets/logo.webp';
+    var im=li.querySelector('.ci__img');im.src=x.img||'assets/produtos/ilustrativas/foto-indisponivel.svg';
     li.querySelector('.ci__name').textContent=x.n;li.querySelector('.ci__now').textContent=brl(q*x.p);
     if(x.old&&x.old>x.p){var os=li.querySelector('.ci__old');os.textContent=brl(q*x.old);os.hidden=false}
     li.querySelector('.q__n').textContent=q;
@@ -107,8 +107,8 @@ function drawChips(){
 
 function card(x){
   var c=document.createElement('article');c.className='prod-card';
-  c.innerHTML='<div class="prod-filete"></div>'+(x.promo?'<span class="prod-tag">Promo</span>':'')+'<div class="prod-img'+(x.img?' prod-img--foto':'')+'"><img src="'+(x.img||'assets/logo.webp')+'" alt="" width="'+(x.img?800:120)+'" height="'+(x.img?800:120)+'" loading="lazy"></div><p class="prod-cat"></p><h3 class="prod-name"></h3><div class="prod-price"></div><button class="prod-buy" type="button">Comprar →</button>';
-  c.querySelector('.prod-cat').textContent=names[x.cat]||'';c.querySelector('.prod-name').textContent=x.n;c.querySelector('img').alt=x.img?x.n:'';c.querySelector('.prod-price').textContent=brl(x.p);
+  c.innerHTML='<div class="prod-filete"></div>'+(x.promo?'<span class="prod-tag">Promo</span>':'')+'<div class="prod-img'+(x.img?' prod-img--foto':'')+'"><img src="'+(x.img||'assets/produtos/ilustrativas/foto-indisponivel.svg')+'" alt="" width="'+(x.img?800:120)+'" height="'+(x.img?800:120)+'" loading="lazy"></div><p class="prod-cat"></p><h3 class="prod-name"></h3><div class="prod-price"></div><button class="prod-buy" type="button">Comprar →</button>';
+  c.querySelector('.prod-cat').textContent=names[x.cat]||'';c.querySelector('.prod-name').textContent=x.n;c.querySelector('img').alt=x.imgIllustrative?x.n+' — imagem ilustrativa, não representa a embalagem real':(x.imgUnavailable?'Foto não disponível':x.n);c.querySelector('.prod-price').textContent=brl(x.p);
   var buy=c.querySelector('.prod-buy');buy.setAttribute('aria-label','Comprar — adicionar '+x.n+' à sacola');
   buy.onclick=function(){add(x.id);buy.textContent='Adicionado ✓';buy.setAttribute('aria-label','Adicionado — '+x.n+' na sacola');clearTimeout(buy.t);buy.t=setTimeout(function(){buy.textContent='Comprar →';buy.setAttribute('aria-label','Comprar — adicionar '+x.n+' à sacola')},1200)};
   return c}
