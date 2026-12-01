@@ -60,6 +60,9 @@ async function ready(p){await p.waitForFunction(()=>!document.querySelector('#es
   check(await p.locator('#send').isEnabled(),v.w+'px pedido pronto sem envio');
   const beverage=await p.locator('#bebidasFab').evaluate(e=>{const r=e.getBoundingClientRect(),i=e.querySelector('img');return{w:r.width,h:r.height,src:i&&i.getAttribute('src'),loaded:!!i&&i.complete&&i.naturalWidth>0}});
   check(Math.round(beverage.w)===68&&Math.round(beverage.h)===60&&beverage.src==='assets/ui/bebidas-mug-icon.svg'&&beverage.loaded,v.w+'px tile Bebidas 68x60 com caneca carregada');
+  const mugMotion=await p.locator('#bebidasFab').evaluate(e=>{e.classList.add('is-shake');const m=e.querySelector('.bb__mug'),s=getComputedStyle(m),b=getComputedStyle(e);return{name:s.animationName,duration:s.animationDuration,tile:b.backgroundImage.includes('linear-gradient')}});
+  check(mugMotion.name==='bbShake'&&mugMotion.duration==='0.55s'&&mugMotion.tile,v.w+'px caneca aplica chacoalhada original sobre tile azul');
+  await p.locator('#bebidasFab').evaluate(e=>e.classList.remove('is-shake'));
   if(v.m){await p.locator('#closeCart').click();await Promise.all([p.waitForNavigation({waitUntil:'networkidle'}),p.locator('#mbar [data-k="products"]').click()]);check(p.url().includes('/produtos.html?ordem=az'),v.w+'px atalho Produtos navega ao catálogo')}
   check(!errs.length,v.w+'px sem exceções JS');check(!http.length,v.w+'px sem HTTP 5xx');
   await c.close();
