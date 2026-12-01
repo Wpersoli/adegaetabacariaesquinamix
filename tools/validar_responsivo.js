@@ -28,7 +28,14 @@ const check = (cond, msg) => { cond ? ok++ : (bad++, console.log('   ✗ ' + msg
     });
     check(!r.overflow, 'rolagem horizontal na pagina');
     check(!errs.length, 'erros no console: ' + errs.join(';'));
+    const beverage = await p.$eval('#bebidasFab', e => { const r=e.getBoundingClientRect(),i=e.querySelector('img'); return {w:r.width,h:r.height,src:i&&i.getAttribute('src'),loaded:!!i&&i.complete&&i.naturalWidth>0,label:e.getAttribute('aria-label')}; });
+    check(Math.round(beverage.w)===82&&Math.round(beverage.h)===70, 'ícone flutuante Bebidas mantém proporção 82x70 em todas as larguras');
+    check(beverage.src==='assets/ui/bebidas-mug-icon.svg'&&beverage.loaded, 'ícone de caneca Bebidas carrega o novo SVG');
     if (mobile) {
+      const mobileNav = await p.evaluate(() => { const bar=document.getElementById('mbar'); return {labels:[...bar.querySelectorAll('.mbar__label')].map(e=>e.textContent.trim()),productsHref:bar.querySelector('[data-k="products"]')?.getAttribute('href')||'',cartTag:bar.querySelector('[data-act="cart"]')?.tagName||'',cartLabel:bar.querySelector('[data-act="cart"]')?.getAttribute('aria-label')||''}; });
+      check(mobileNav.labels.join('|')==='Início|Buscar|Como chegar|Produtos|Sacola', 'barra mobile na ordem: Início, Buscar, Como chegar, Produtos e Sacola');
+      check(mobileNav.productsHref==='produtos.html?ordem=az', 'atalho Produtos abre o catálogo completo');
+      check(mobileNav.cartTag==='BUTTON'&&mobileNav.cartLabel==='Abrir sacola', 'atalho Sacola é um botão funcional, não um link externo');
       check(r.menu && Math.round(r.menu.w) === 44 && Math.round(r.menu.h) === 44, 'hamburguer deve ter 44x44');
       check(!r.nav, 'barra horizontal deve estar oculta');
       check(!r.brandT, 'texto da marca deve estar oculto');
