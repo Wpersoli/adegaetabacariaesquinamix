@@ -607,7 +607,7 @@ render();sync();
 })();
 
 
-/* Barra flutuante inferior (celulares): início, busca, como chegar, WhatsApp e produtos */
+/* Barra flutuante inferior (celulares): início, busca, como chegar, produtos e sacola */
 (function(){
   var bar=document.getElementById('mbar');if(!bar)return;
   var mq=window.matchMedia('(max-width:820px)'),items=bar.querySelectorAll('[data-k]'),
