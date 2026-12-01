@@ -30,7 +30,7 @@ const check = (cond, msg) => { cond ? ok++ : (bad++, console.log('   ✗ ' + msg
     check(!r.overflow, 'rolagem horizontal na pagina');
     check(!errs.length, 'erros no console: ' + errs.join(';'));
     const beverage = await p.$eval('#bebidasFab', e => { const r=e.getBoundingClientRect(),i=e.querySelector('img'); return {w:r.width,h:r.height,src:i&&i.getAttribute('src'),loaded:!!i&&i.complete&&i.naturalWidth>0,label:e.getAttribute('aria-label')}; });
-    check(Math.round(beverage.w)===82&&Math.round(beverage.h)===70, 'ícone flutuante Bebidas mantém proporção 82x70 em todas as larguras');
+    check(Math.round(beverage.w)===68&&Math.round(beverage.h)===60, 'tile flutuante Bebidas mantém proporção 68x60 em todas as larguras');
     check(beverage.src==='assets/ui/bebidas-mug-icon.svg'&&beverage.loaded, 'ícone de caneca Bebidas carrega o novo SVG');
     if (mobile) {
       const mobileNav = await p.evaluate(() => { const bar=document.getElementById('mbar'); return {labels:[...bar.querySelectorAll('.mbar__label')].map(e=>e.textContent.trim()),productsHref:bar.querySelector('[data-k="products"]')?.getAttribute('href')||'',cartTag:bar.querySelector('[data-act="cart"]')?.tagName||'',cartLabel:bar.querySelector('[data-act="cart"]')?.getAttribute('aria-label')||''}; });
