@@ -34,6 +34,14 @@ async function ready(p){await p.waitForFunction(()=>!document.querySelector('#es
    check(await p.locator('#mnav').evaluate(e=>e.classList.contains('is-open')),v.w+'px menu abre');
    await p.locator('#mnav .mnav__x').click();await p.waitForTimeout(180);
    check(!(await p.locator('#mnav').evaluate(e=>e.classList.contains('is-open'))),v.w+'px menu fecha');
+   const labels=(await p.locator('#mbar .mbar__label').allTextContents()).map(s=>s.trim());
+   check(labels.join('|')==='Início|Buscar|Como chegar|Produtos|Sacola',v.w+'px ordem da barra mobile');
+   const productLink=p.locator('#mbar [data-k="products"]');
+   check(await productLink.getAttribute('href')==='produtos.html?ordem=az',v.w+'px atalho Produtos aponta para catálogo');
+   const cartShortcut=p.locator('#mbar [data-act="cart"]');
+   check(await cartShortcut.evaluate(e=>e.tagName==='BUTTON'),v.w+'px atalho Sacola é botão');
+   await cartShortcut.click();check(await p.locator('#drawer').isVisible(),v.w+'px atalho Sacola abre drawer');
+   await p.locator('#closeCart').click();
    await p.click('#searchBtn');
   }else check(await p.locator('.nav').isVisible(),'1440px navegação desktop');
   await p.locator('#q').fill('água');await p.waitForTimeout(180);
@@ -50,6 +58,9 @@ async function ready(p){await p.waitForFunction(()=>!document.querySelector('#es
   check(await p.locator('#ckName').isVisible(),v.w+'px checkout/nome');
   check(await p.locator('#ckPhone').isVisible(),v.w+'px checkout/telefone');
   check(await p.locator('#send').isEnabled(),v.w+'px pedido pronto sem envio');
+  const beverage=await p.locator('#bebidasFab').evaluate(e=>{const r=e.getBoundingClientRect(),i=e.querySelector('img');return{w:r.width,h:r.height,src:i&&i.getAttribute('src'),loaded:!!i&&i.complete&&i.naturalWidth>0}});
+  check(Math.round(beverage.w)===82&&Math.round(beverage.h)===70&&beverage.src==='assets/ui/bebidas-mug-icon.svg'&&beverage.loaded,v.w+'px ícone Bebidas 82x70 carregado');
+  if(v.m){await p.locator('#closeCart').click();await Promise.all([p.waitForNavigation({waitUntil:'networkidle'}),p.locator('#mbar [data-k="products"]').click()]);check(p.url().includes('/produtos.html?ordem=az'),v.w+'px atalho Produtos navega ao catálogo')}
   check(!errs.length,v.w+'px sem exceções JS');check(!http.length,v.w+'px sem HTTP 5xx');
   await c.close();
  }
@@ -57,6 +68,8 @@ async function ready(p){await p.waitForFunction(()=>!document.querySelector('#es
  const p=await c.newPage();await p.goto(BASE+'/produtos.html',{waitUntil:'networkidle'});await ready(p);
  await p.locator('#yes').evaluate(e=>e.click());
  await p.locator('#catChips .feat-chip[data-cat="bebidas"]').click();await p.waitForTimeout(150);
+ check(await p.locator('#mbar [data-k="products"]').evaluate(e=>e.classList.contains('is-active')),'catálogo: Produtos permanece como atalho ativo');
+ await p.locator('#mbar [data-act="cart"]').click();check(await p.locator('#drawer').isVisible(),'catálogo: Sacola abre drawer');await p.locator('#closeCart').click();
  check(await p.locator('#grid .prod-card').evaluateAll(a=>a.length>0&&a.every(e=>e.querySelector('.prod-cat')?.innerText==='BEBIDAS')),'catálogo: filtro Bebidas');
  await p.locator('#grid .prod-buy').first().click();await p.waitForTimeout(100);
  check((await p.locator('#cartCount').innerText()).includes('1'),'catálogo: adicionar produto');

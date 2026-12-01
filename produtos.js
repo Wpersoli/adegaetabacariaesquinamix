@@ -51,6 +51,7 @@ var lastFocus=null;
 function toggle(o){var d=$('drawer');if(o===!d.hidden)return;d.hidden=!o;$('veil').hidden=!o;lock(d,o);
   if(o){lastFocus=document.activeElement;$('closeCart').focus()}else if(lastFocus){lastFocus.focus();lastFocus=null}}
 $('cartBtn').onclick=function(){toggle(true)};
+var mobileCartButton=document.querySelector('#mbar [data-act="cart"]');if(mobileCartButton)mobileCartButton.onclick=function(){toggle(true)};
 $('closeCart').onclick=$('veil').onclick=function(){toggle(false)};
 document.addEventListener('keydown',function(e){if(e.key==='Escape')toggle(false)});
 $('send').onclick=function(){
@@ -305,7 +306,7 @@ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostnam
 
 readCart();fromUrl();sync_inputs();render();sync();
 
-/* Barra flutuante inferior (celulares): mesma barra da home — início, busca, como chegar, whatsapp e produtos */
+/* Barra flutuante inferior (celulares): início, busca, como chegar, produtos e sacola */
 (function(){
   var mbar=document.getElementById('mbar');if(!mbar||!top||!sb)return;
   var mq=window.matchMedia('(max-width:820px)'),s=mbar.querySelector('[data-act="search"]'),pr=mbar.querySelector('[data-k="products"]');
