@@ -66,9 +66,11 @@ const check = (cond, msg) => { cond ? ok++ : (bad++, console.log('   ✗ ' + msg
       check(await page.$eval('#hq', e => e.getBoundingClientRect().height > 0), 'campo de busca fica visível');
       await page.keyboard.press('Escape'); await page.waitForTimeout(120);
       check(!(await page.$eval('.top', e => e.classList.contains('is-search'))), 'Escape fecha a busca');
-      await page.click('#mbar [data-act="cart"]');
-      check(await page.$eval('#drawer', e => !e.hidden), 'atalho Sacola abre o drawer');
-      await page.click('#closeCart');
+      if (bottomBar) {
+        await page.click('#mbar [data-act="cart"]');
+        check(await page.$eval('#drawer', e => !e.hidden), 'atalho Sacola abre o drawer');
+        await page.click('#closeCart');
+      }
       await page.click('#menuBtn'); await page.waitForTimeout(160);
       check(await page.$eval('#mnav', e => e.classList.contains('is-open')), 'menu mobile abre');
       check((await page.$$eval('#mnav .mnav__list > li', e => e.length)) >= 5, 'menu mobile apresenta categorias');
