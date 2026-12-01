@@ -1,22 +1,23 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 const root = path.resolve(__dirname, '..');
-const catalogPath = path.join(root, 'catalog.js');
-const source = fs.readFileSync(catalogPath, 'utf8');
-const entries = [...source.matchAll(/\{id:(\d+),cat:'([^']+)',n:'((?:\\\\'|[^'])*)',p:([^,}]+)([^}]*)\}/g)];
+const source = fs.readFileSync(path.join(root, 'catalog.js'), 'utf8');
+const sandbox = { window: {} };
+vm.runInNewContext(source, sandbox, { timeout: 1000 });
+const products = sandbox.window.EM_CATALOG;
 const errors = [];
+const report = { total: products.length, realImages: 0, illustrative: 0, neutralPlaceholders: 0 };
 const ids = new Set();
-const report = { total: entries.length, realImages: 0, illustrative: 0, neutralPlaceholders: 0 };
-for (const match of entries) {
-  const id = match[1], tail = match[5];
-  const image = (tail.match(/img:'([^']+)'/) || [])[1];
-  if (!image) { errors.push('Produto ' + id + ' sem caminho de imagem'); continue; }
-  if (!fs.existsSync(path.join(root, image))) errors.push('Produto ' + id + ' referencia arquivo inexistente: ' + image);
-  if (ids.has(id)) errors.push('ID duplicado: ' + id);
-  ids.add(id);
-  if (/imgIllustrative:1/.test(tail)) report.illustrative++;
-  else if (/imgUnavailable:1/.test(tail)) report.neutralPlaceholders++;
+for (const product of products) {
+  if (!product || !Number.isInteger(product.id)) { errors.push('Produto com ID inválido'); continue; }
+  if (ids.has(product.id)) errors.push('ID duplicado: ' + product.id);
+  ids.add(product.id);
+  if (!product.img) { errors.push('Produto ' + product.id + ' sem caminho de imagem'); continue; }
+  if (!fs.existsSync(path.join(root, product.img))) errors.push('Produto ' + product.id + ' referencia arquivo inexistente: ' + product.img);
+  if (product.imgIllustrative === 1) report.illustrative++;
+  else if (product.imgUnavailable === 1) report.neutralPlaceholders++;
   else report.realImages++;
 }
 if (report.total !== 242) errors.push('Total de catálogo inesperado: ' + report.total);
