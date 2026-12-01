@@ -34,7 +34,7 @@ async function ready(p){await p.waitForFunction(()=>!document.querySelector('#es
    check(await p.locator('#mnav').evaluate(e=>e.classList.contains('is-open')),v.w+'px menu abre');
    await p.locator('#mnav .mnav__x').click();await p.waitForTimeout(180);
    check(!(await p.locator('#mnav').evaluate(e=>e.classList.contains('is-open'))),v.w+'px menu fecha');
-   const labels=await p.locator('#mbar .mbar__label').allInnerTexts();
+   const labels=(await p.locator('#mbar .mbar__label').allTextContents()).map(s=>s.trim());
    check(labels.join('|')==='Início|Buscar|Como chegar|Produtos|Sacola',v.w+'px ordem da barra mobile');
    const productLink=p.locator('#mbar [data-k="products"]');
    check(await productLink.getAttribute('href')==='produtos.html?ordem=az',v.w+'px atalho Produtos aponta para catálogo');
